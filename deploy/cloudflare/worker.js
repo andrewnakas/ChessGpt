@@ -1,11 +1,20 @@
 // chessgpt at the edge. The web app is served from Cloudflare directly, so it
-// is up even when the server isn't; server paths are proxied to the Oracle
-// origin through a Cloudflare Tunnel. When the origin is down the app falls
+// is up even when the server isn't; server paths are proxied to the origin
+// server through a Cloudflare Tunnel. When the origin is down the app falls
 // back to browser mode (Stockfish in the visitor's browser).
 
 const PROXIED = ['/api/', '/mcp', '/oauth/', '/.well-known/', '/auth/'];
 // Cloudflare's own "origin unreachable" statuses; chessgpt itself never sends these.
 const ORIGIN_DOWN = new Set([502, 504, 520, 521, 522, 523, 524, 530]);
+
+// Every page of the web app. web/src/lib/app-routes.test.ts checks this list
+// against web/src/routes, so a new page can't be left out.
+const APP_PAGE =
+  /^\/(?:|about|board|connect|drills|import|login|play|privacy|progress|settings|terms|train|(?:analyse|drills|share)\/[^/]+)\/?$/;
+
+export function isAppPage(path) {
+  return APP_PAGE.test(path);
+}
 
 function proxied(path) {
   return PROXIED.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p));
@@ -28,7 +37,17 @@ function offline(url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!proxied(url.pathname)) return env.ASSETS.fetch(request);
+    if (!proxied(url.pathname)) {
+      const res = await env.ASSETS.fetch(request);
+      // The asset layer answers any unknown path with the app (200). The app shows
+      // its own "no page here" screen; the 404 status stops search engines from
+      // indexing made-up URLs as copies of the home page.
+      const html = (res.headers.get('content-type') || '').startsWith('text/html');
+      if (res.status === 200 && html && !isAppPage(url.pathname)) {
+        return new Response(res.body, { status: 404, headers: res.headers });
+      }
+      return res;
+    }
 
     const target = new URL(url.pathname + url.search, env.ORIGIN);
     const headers = new Headers(request.headers);

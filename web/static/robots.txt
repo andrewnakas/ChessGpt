@@ -1,0 +1,10 @@
+# chessgpt.com
+User-agent: *
+Allow: /
+# Personal pages: games, shared links, settings and the API.
+Disallow: /analyse/
+Disallow: /share/
+Disallow: /settings
+Disallow: /api/
+
+Sitemap: https://chessgpt.com/sitemap.xml

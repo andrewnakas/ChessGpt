@@ -227,12 +227,16 @@
       flex-wrap: wrap;
       gap: 0.4rem 0.8rem;
     }
-    /* Brand and account on the first row, the nav scrolls sideways below. */
+    /* Brand and account on the first row, the nav wraps below so every
+       section stays visible (a sideways scroll hid Drills and Play). */
     nav {
       order: 3;
       width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 0.1rem;
+    }
+    nav a {
+      padding: 0.25rem 0.55rem;
     }
     .engine,
     .warn {

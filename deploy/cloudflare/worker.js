@@ -12,14 +12,17 @@ const ORIGIN_DOWN = new Set([502, 504, 520, 521, 522, 523, 524, 530]);
 const APP_PAGE =
   /^\/(?:|about|board|connect|drills|import|login|play|privacy|progress|settings|terms|train|(?:analyse|drills|share)\/[^/]+)\/?$/;
 
+/** @param {string} path */
 export function isAppPage(path) {
   return APP_PAGE.test(path);
 }
 
+/** @param {string} path */
 function proxied(path) {
   return PROXIED.some((p) => path === p.replace(/\/$/, '') || path.startsWith(p));
 }
 
+/** @param {URL} url */
 function offline(url) {
   const msg = 'The chessgpt server is offline right now. Analysis still works in your browser.';
   if (url.pathname.startsWith('/api/') || url.pathname === '/mcp' || url.pathname.startsWith('/.well-known/')) {
@@ -35,6 +38,10 @@ function offline(url) {
 }
 
 export default {
+  /**
+   * @param {Request} request
+   * @param {{ ASSETS: { fetch: typeof fetch }, ORIGIN: string }} env
+   */
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!proxied(url.pathname)) {

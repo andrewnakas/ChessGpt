@@ -103,6 +103,16 @@ pub struct AnalysisHandle {
     _guard: DropGuard,
 }
 
+impl AnalysisHandle {
+    /// Wait for the final result. Dropping the handle instead cancels the job.
+    pub async fn finish(self) -> Result<Analysis, EngineError> {
+        let AnalysisHandle { result, _guard, .. } = self;
+        let r = result.await.map_err(|_| EngineError::Shutdown)?;
+        drop(_guard);
+        r
+    }
+}
+
 impl EnginePool {
     pub async fn start(cfg: EngineConfig, store: Option<Arc<dyn AnalysisStore>>) -> Result<EnginePool, EngineError> {
         let opts = ProcessOptions { threads: cfg.threads, hash_mb: cfg.hash_mb };
@@ -141,11 +151,16 @@ impl EnginePool {
 
     /// Analyse and wait for the final result.
     pub async fn analyse(&self, req: AnalysisRequest) -> Result<Analysis, EngineError> {
-        let h = self.submit(req, false).await?;
-        let AnalysisHandle { result, _guard, .. } = h;
-        let r = result.await.map_err(|_| EngineError::Shutdown)?;
-        drop(_guard);
-        r
+        self.submit(req, false).await?.finish().await
+    }
+
+    /// Queue a search and return at once; [`AnalysisHandle::finish`] waits for
+    /// the result. Jobs of equal priority run in the order they were queued. A
+    /// worker's hash table carries over from one search to the next, so the
+    /// order changes the evals slightly: queue jobs one after another (not by
+    /// polling a set of `analyse` futures) when results must be reproducible.
+    pub async fn enqueue(&self, req: AnalysisRequest) -> Result<AnalysisHandle, EngineError> {
+        self.submit(req, false).await
     }
 
     /// Analyse with streamed partial results.

@@ -121,7 +121,7 @@
       const g = r.games[0];
       if (!g) throw new Error(r.errors[0] ?? 'could not save the game');
       await api.setSide(g.id, side);
-      await api.analyse(g.id, { elo, user_side: side, explain: coachAvailable(app.meta?.has_provider), force: false });
+      await api.analyse(g.id, { elo, user_side: side, both_sides: false, explain: coachAvailable(app.meta?.has_provider), force: false });
       await goto(`/analyse/${g.id}`);
     } catch (e) {
       error = (e as Error).message;

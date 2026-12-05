@@ -160,19 +160,26 @@ pub(crate) async fn start_analysis(
     if game.ply_count == 0 {
         return Err(AppError::bad_request("this game has no moves; open it on the board to analyse the position"));
     }
-    if !req.force
-        && let Some(a) = state.db.latest_analysis(&game_id).await?
-        && matches!(a.status, JobStatus::Done | JobStatus::Running | JobStatus::Queued)
-    {
-        if a.status == JobStatus::Queued && state.jobs.get(&a.id).is_none() {
-            jobs::spawn(state.clone(), JobParams { analysis_id: a.id.clone(), explain: req.explain });
-        }
-        return Ok(AnalyseGameResponse { analysis_id: a.id, status: a.status });
-    }
     let settings = state.db.settings().await?;
     let elo = req.elo.unwrap_or(settings.elo).clamp(100, 3500);
-    let user_side = req.user_side.or(game.user_side);
-    if req.user_side.is_some() && req.user_side != game.user_side {
+    let user_side = if req.both_sides { None } else { req.user_side.or(game.user_side) };
+    if let Some(a) = state.db.latest_analysis(&game_id).await?
+        && matches!(a.status, JobStatus::Done | JobStatus::Running | JobStatus::Queued)
+    {
+        // Reuse it only for the same rating and side: the explanations are
+        // written for one player, so another side needs a fresh analysis (#12).
+        if !req.force && a.elo == elo && a.user_side == user_side {
+            if a.status == JobStatus::Queued && state.jobs.get(&a.id).is_none() {
+                jobs::spawn(state.clone(), JobParams { analysis_id: a.id.clone(), explain: req.explain });
+            }
+            return Ok(AnalyseGameResponse { analysis_id: a.id, status: a.status });
+        }
+        // Superseded: stop it so two engine jobs don't share the CPU.
+        if let Some(h) = state.jobs.get(&a.id) {
+            h.cancel.cancel();
+        }
+    }
+    if !req.both_sides && req.user_side.is_some() && req.user_side != game.user_side {
         state.db.set_user_side(&game_id, req.user_side).await?;
     }
     let id = state

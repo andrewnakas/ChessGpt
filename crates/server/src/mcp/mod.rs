@@ -375,7 +375,7 @@ impl ChessMcp {
             Ok(r) => return Ok(fail(format!("Could not read the game: {}", r.errors.join("; ")))),
             Err(e) => return Ok(fail(e)),
         };
-        let req = AnalyseGameRequest { elo: a.my_rating, user_side: side_of(&a.my_color), explain: false, force: false };
+        let req = AnalyseGameRequest { elo: a.my_rating, user_side: side_of(&a.my_color), both_sides: false, explain: false, force: false };
         let started = match crate::routes::games::start_analysis(&c.state, game_id.clone(), &req).await {
             Ok(s) => s,
             Err(e) => return Ok(fail(e.1)),

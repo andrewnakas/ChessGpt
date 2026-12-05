@@ -259,16 +259,23 @@ async function startAnalysis(gameId: string, req: AnalyseGameRequest): Promise<A
   const g = await store.get(gameId);
   if (!g) throw new Error('game not found');
   if (!g.moves.length) throw new Error('this game has no moves');
-  if (!req.force && g.analysis && g.analysis.status !== 'failed' && g.analysis.status !== 'cancelled' && (g.analysis.status === 'done' || jobs.has(g.analysis.id)))
-    return { analysis_id: g.analysis.id, status: g.analysis.status };
   const elo = req.elo ?? loadSettings().elo;
+  const userSide = req.both_sides ? null : (req.user_side ?? g.summary.user_side);
+  const prev = g.analysis;
+  if (prev && prev.status !== 'failed' && prev.status !== 'cancelled' && (prev.status === 'done' || jobs.has(prev.id))) {
+    // Reuse it only for the same rating and side: the explanations are
+    // written for one player, so another side needs a fresh analysis (#12).
+    if (!req.force && prev.elo === elo && prev.user_side === userSide) return { analysis_id: prev.id, status: prev.status };
+    const old = jobs.get(prev.id);
+    if (old) old.cancelled = true;
+  }
   const analysis: GameAnalysis = {
     id: uid(),
     game_id: gameId,
     status: 'running',
     elo,
     tier: tier(elo),
-    user_side: req.user_side ?? g.summary.user_side,
+    user_side: userSide,
     engine: offlineMeta.engine,
     start_score: null,
     white_accuracy: null,
@@ -283,7 +290,7 @@ async function startAnalysis(gameId: string, req: AnalyseGameRequest): Promise<A
     created_at: Date.now()
   };
   g.analysis = analysis;
-  g.summary.user_side = analysis.user_side;
+  if (!req.both_sides && req.user_side) g.summary.user_side = req.user_side;
   g.summary.analysis_status = 'running';
   await store.put(g);
   jobs.set(analysis.id, { events: [], listeners: new Set(), cancelled: false });
@@ -294,11 +301,14 @@ async function startAnalysis(gameId: string, req: AnalyseGameRequest): Promise<A
     })
     .finally(async () => {
       const fresh = (await store.get(gameId))!;
-      fresh.analysis = analysis;
-      fresh.summary.analysis_status = analysis.status;
-      fresh.summary.white_accuracy = analysis.white_accuracy;
-      fresh.summary.black_accuracy = analysis.black_accuracy;
-      await store.put(fresh);
+      // A newer analysis (another side or rating) may have replaced this one.
+      if (!fresh.analysis || fresh.analysis.id === analysis.id) {
+        fresh.analysis = analysis;
+        fresh.summary.analysis_status = analysis.status;
+        fresh.summary.white_accuracy = analysis.white_accuracy;
+        fresh.summary.black_accuracy = analysis.black_accuracy;
+        await store.put(fresh);
+      }
       emit(analysis.id, { type: 'done', analysis });
       jobs.delete(analysis.id);
     });

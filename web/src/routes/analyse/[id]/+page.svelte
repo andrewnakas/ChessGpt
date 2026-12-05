@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { coachAvailable, device } from '$lib/llm/device.svelte';
@@ -154,6 +155,7 @@
         if (analysis) analysis = { ...analysis, review: e.review };
         break;
       case 'done':
+        if (e.analysis.status === 'done') track('analysis_done');
         analysis = e.analysis;
         progress = null;
         pending.clear();
@@ -169,6 +171,7 @@
     if (!game) return;
     starting = true;
     jobError = null;
+    track('analyse_game', { side: side === 'none' ? 'both' : side, rerun: force });
     try {
       const r = await api.analyse(game.summary.id, {
         elo,
@@ -430,6 +433,7 @@
     failed = rest;
     try {
       upsertExplanation(await api.explainPly(analysis.id, p));
+      track('coach_explain');
     } catch (e) {
       failed = { ...failed, [p]: (e as Error).message };
     } finally {

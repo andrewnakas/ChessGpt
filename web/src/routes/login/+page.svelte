@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { getContext, onMount } from 'svelte';
@@ -34,6 +35,7 @@
     try {
       if (mode === 'login') await api.login(email, password);
       else await api.register(email, password, name || undefined);
+      track(mode === 'login' ? 'login' : 'sign_up', { method: 'email' });
       await app.refresh();
       // Full navigation so server-side OAuth pages (connecting Claude/ChatGPT) see the new cookie.
       if (ret.startsWith('/oauth/')) location.href = ret;

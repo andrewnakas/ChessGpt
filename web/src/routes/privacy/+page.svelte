@@ -2,7 +2,7 @@
   import LegalPage from '$lib/components/LegalPage.svelte';
 </script>
 
-<LegalPage title="Privacy policy" updated="October 23, 2026">
+<LegalPage title="Privacy policy" updated="December 4, 2026">
   <p>
     chessgpt (chessgpt.com, "we") is a free, open-source chess coach. This policy explains what we collect, why, who
     else is involved, and how to delete it. The short version: we collect only what is needed to run the coach, we
@@ -50,7 +50,7 @@
   <ul>
     <li><b>Cloudflare</b> serves the website and routes traffic to our server.</li>
     <li><b>Oracle Cloud</b> hosts the server and database, in the United States.</li>
-    <li><b>Google Analytics</b> counts visits and page views on chessgpt.com. It sets its own cookies; you can block it with any content blocker or Google's opt-out add-on.</li>
+    <li><b>Google Analytics</b> counts visits, page views and which features are used on chessgpt.com (for example "analysed a game" or "finished a game against the bot", never the game itself, your username or anything you type). It sets its own cookies; you can block it with any content blocker or Google's opt-out add-on.</li>
     <li><b>Lichess and Chess.com</b> provide sign-in and your public games when you use those features. Their own privacy policies apply to your accounts there.</li>
     <li><b>Hugging Face</b> hosts the coach model your browser downloads if you turn on the on-device coach.</li>
     <li><b>An AI provider you choose.</b> If you add your own API key (for example Anthropic or OpenAI), the positions and questions you send to the coach go to that provider under its terms.</li>

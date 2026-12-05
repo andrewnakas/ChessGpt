@@ -168,6 +168,7 @@
     if (!game) return;
     starting = true;
     jobError = null;
+    track('analyse_game', { side: side === 'none' ? 'both' : side, rerun: force });
     try {
       const r = await api.analyse(game.summary.id, {
         elo,
@@ -176,7 +177,6 @@
         force
       });
       if (side !== 'none') orientation = side;
-      track('analyse_game', { side: side === 'none' ? 'both' : side, rerun: force });
       analysis = null;
       listen(r.analysis_id);
     } catch (e) {

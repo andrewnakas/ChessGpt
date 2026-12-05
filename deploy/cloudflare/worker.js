@@ -146,6 +146,7 @@ export default {
       // One address per page: www.chessgpt.com pages move to chessgpt.com.
       if (url.hostname.startsWith('www.') && (request.method === 'GET' || request.method === 'HEAD')) {
         url.hostname = url.hostname.slice(4);
+        url.protocol = 'https:';
         return Response.redirect(url.toString(), 301);
       }
       const res = await env.ASSETS.fetch(request);

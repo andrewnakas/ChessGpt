@@ -35,6 +35,21 @@
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
+    <noscript>
+      <!-- For browsers with JavaScript off, and crawlers that read the HTML without running the app. -->
+      <div style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5">
+        <h1>chessgpt: a free chess coach that reviews your games</h1>
+        <p>
+          Import your Lichess or Chess.com games and get every move reviewed by Stockfish and explained at your level.
+          Then train on puzzles made from your own mistakes, run drills, or play a bot of your rating.
+        </p>
+        <p>chessgpt runs Stockfish in your browser, so it needs JavaScript. Turn it on to use the site.</p>
+        <p>
+          <a href="/import">Import games</a> · <a href="/play">Play a bot</a> · <a href="/drills">Drills</a> ·
+          <a href="/board">Analysis board</a> · <a href="/connect">Claude &amp; ChatGPT</a> · <a href="/about">About</a>
+        </p>
+      </div>
+    </noscript>
     <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>

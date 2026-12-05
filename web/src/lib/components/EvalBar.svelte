@@ -7,11 +7,14 @@
   }
   let { win, label, orientation = 'white' }: Props = $props();
   const white = $derived(Math.max(2, Math.min(98, win)));
+  /** The bar is 22 px wide: drop the sign, which the label's end of the bar
+   * already shows ("+0.3" -> "0.3", "#-3" -> "#3"). */
+  const short = $derived(label.replace(/^(#?)[+-]/, '$1'));
 </script>
 
 <div class="bar" class:flipped={orientation === 'black'} title="Evaluation {label}" aria-label="Evaluation {label}">
   <div class="white" style="height: {white}%"></div>
-  <span class="label" class:top={white < 50}>{label}</span>
+  <span class="label" class:top={white < 50}>{short}</span>
 </div>
 
 <style>
@@ -41,6 +44,8 @@
     text-align: center;
     font-size: 10px;
     font-weight: 700;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
     color: #333;
     font-family: var(--mono);
   }

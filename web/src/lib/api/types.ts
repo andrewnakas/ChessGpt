@@ -319,6 +319,11 @@ export type DrillOverview = { techniques: Array<TechniqueMastery>,
  */
 focus: Array<string>, 
 /**
+ * How many of `focus`, from the front, come from the user's own mistakes.
+ * The rest are basics for their rating (all of them before any game is analysed).
+ */
+focus_from_games: number, 
+/**
  * Sets finished in the last 7 days, against the weekly goal.
  */
 week_done: number, week_goal: number, daily: DailyStatus, recent: Array<DrillSetSummary>, };

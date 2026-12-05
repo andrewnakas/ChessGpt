@@ -31,8 +31,10 @@ async fn player_rating(state: &AppState) -> ApiResult<u32> {
 }
 
 /// Drillable techniques, most frequent in the user's mistakes first, with
-/// ones already drilled well (80%+ clean over 10+ items) moved to the back.
-async fn focus(state: &AppState, rating: u32) -> ApiResult<Vec<String>> {
+/// ones already drilled well (80%+ clean over 10+ items) moved to the back,
+/// topped up with basics for the rating. Also returns how many of the tags
+/// came from the user's mistakes.
+async fn focus(state: &AppState, rating: u32) -> ApiResult<(Vec<String>, u32)> {
     let mut counts: BTreeMap<String, i64> = BTreeMap::new();
     for (tag, _, n) in state.db.mistake_motif_counts().await? {
         if drillable(&tag) {
@@ -44,7 +46,8 @@ async fn focus(state: &AppState, rating: u32) -> ApiResult<Vec<String>> {
     let mut tags: Vec<(String, i64)> = counts.into_iter().collect();
     tags.sort_by_key(|(t, n)| (mastered(t), std::cmp::Reverse(*n)));
     let mut out: Vec<String> = tags.into_iter().map(|(t, _)| t).collect();
-    // Nothing analysed yet: the basics for the rating.
+    let from_games = out.len() as u32;
+    // Nothing (or little) analysed yet: the basics for the rating.
     let defaults: &[&str] =
         if rating < 1200 { &["hanging_piece", "fork", "back_rank"] } else { &["fork", "pin", "discovered_attack"] };
     for d in defaults {
@@ -55,7 +58,7 @@ async fn focus(state: &AppState, rating: u32) -> ApiResult<Vec<String>> {
             out.push(d.to_string());
         }
     }
-    Ok(out)
+    Ok((out, from_games))
 }
 
 /// Today's daily drill for the user: started?, finished?, and the streak.
@@ -116,9 +119,11 @@ pub async fn overview(UserState(state, _): UserState) -> ApiResult<Json<DrillOve
             }
         })
         .collect();
+    let (focus, focus_from_games) = focus(&state, rating).await?;
     Ok(Json(DrillOverview {
         techniques,
-        focus: focus(&state, rating).await?,
+        focus,
+        focus_from_games,
         week_done: state.db.drill_sets_finished_this_week().await?,
         week_goal: WEEK_GOAL,
         daily: daily_status(&state).await?,
@@ -182,7 +187,7 @@ pub async fn create(UserState(state, _): UserState, Json(source): Json<DrillSour
         }
         DrillSource::Daily { .. } => unreachable!("handled above"),
         DrillSource::Weakest => {
-            let tag = focus(&state, rating).await?.into_iter().next().unwrap_or_else(|| "fork".into());
+            let tag = focus(&state, rating).await?.0.into_iter().next().unwrap_or_else(|| "fork".into());
             (tag, None)
         }
     };

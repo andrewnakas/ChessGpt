@@ -116,9 +116,9 @@
 
 {#if app.guest}
   <div class="offline guest">
-    <b>You're trying chessgpt as a guest.</b> Stockfish runs in your browser and your games stay on this device.
-    <a href="/login?create=1">Create a free account</a> to keep them everywhere and to get puzzles from your mistakes,
-    drills that learn from your games, and the coach.
+    <b>You're trying chessgpt as a guest.</b> Your games stay on this device<span class="more"> and Stockfish runs in
+    your browser</span>. <a href="/login?create=1">Create a free account</a> to keep them everywhere<span class="more"> and to get
+    puzzles from your mistakes, drills that learn from your games, and the coach</span>.
   </div>
 {:else if app.mode === 'browser'}
   <div class="offline">
@@ -210,6 +210,16 @@
     padding: 0.45rem 1.2rem;
     font-size: 0.88rem;
     text-align: center;
+  }
+  /* On phones the guest notice keeps to two lines so the board stays on screen. */
+  @media (max-width: 640px) {
+    .offline.guest {
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+    }
+    .offline.guest .more {
+      display: none;
+    }
   }
   .who {
     color: var(--text);

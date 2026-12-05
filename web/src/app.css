@@ -204,3 +204,41 @@ cg-container .cg-shapes,
 cg-container .cg-custom-svgs {
   pointer-events: none;
 }
+
+/* Board coordinates sit inside the edge squares, where the brown theme's
+   alternating colours expect them: ranks down the right-hand file, files
+   along the bottom rank. Chessground's defaults hang the file letters 24px
+   to the right (so "H" sat past the board and phones scrolled sideways) and
+   put the ranks on the left file, where the colours have too little contrast. */
+.cg-wrap coords {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.cg-wrap coords.ranks {
+  left: auto;
+  right: 0;
+  top: 0;
+  width: auto;
+  height: 100%;
+  align-items: flex-end;
+}
+.cg-wrap coords.ranks coord {
+  flex: 1 1 0;
+  transform: none;
+  padding: 2px 3px 0 0;
+  line-height: 1;
+}
+.cg-wrap coords.files {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  align-items: flex-end;
+  text-align: left;
+}
+.cg-wrap coords.files coord {
+  flex: 1 1 0;
+  padding: 0 0 2px 3px;
+  line-height: 1;
+}

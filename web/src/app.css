@@ -77,6 +77,15 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Links in running text are underlined: colour alone doesn't set them apart for
+   everyone (WCAG 1.4.1). :where() keeps this weaker than any component's own link
+   styles, so navigation, cards and buttons keep their look. */
+:where(p, li, footer, .offline) a {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+}
+
 button,
 input,
 select,

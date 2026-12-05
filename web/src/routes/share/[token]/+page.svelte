@@ -56,6 +56,8 @@
   }
 </script>
 
+<svelte:head><title>{game ? `${game.summary.white} vs ${game.summary.black}` : 'Shared game'} · chessgpt</title></svelte:head>
+
 <svelte:window
   onkeydown={(e) => {
     if (!game) return;

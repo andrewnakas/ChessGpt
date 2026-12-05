@@ -46,6 +46,8 @@
   }
 </script>
 
+<svelte:head><title>Sign in · chessgpt</title></svelte:head>
+
 <div class="wrap">
   <div class="card box">
     <h1>{mode === 'login' ? 'Sign in to chessgpt' : 'Create your account'}</h1>

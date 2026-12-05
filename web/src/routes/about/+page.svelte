@@ -4,6 +4,8 @@
   const app = getContext<{ meta: Meta | null }>('app');
 </script>
 
+<svelte:head><title>About · chessgpt</title></svelte:head>
+
 <article class="card">
   <h1>About chessgpt</h1>
   <p>

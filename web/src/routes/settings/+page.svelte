@@ -169,6 +169,8 @@
   }
 </script>
 
+<svelte:head><title>Settings · chessgpt</title></svelte:head>
+
 <h1>Settings</h1>
 
 <div class="grid">

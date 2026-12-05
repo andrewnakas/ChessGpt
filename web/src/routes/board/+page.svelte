@@ -118,6 +118,8 @@
   }
 </script>
 
+<svelte:head><title>Analysis board · chessgpt</title></svelte:head>
+
 <svelte:window onkeydown={onkey} />
 
 <div class="layout">

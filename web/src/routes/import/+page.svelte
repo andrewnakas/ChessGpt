@@ -62,6 +62,8 @@
   }
 </script>
 
+<svelte:head><title>Import games · chessgpt</title></svelte:head>
+
 <h1>Import</h1>
 
 <div class="tabs">

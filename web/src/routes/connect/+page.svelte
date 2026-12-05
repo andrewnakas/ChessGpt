@@ -36,6 +36,8 @@
   ];
 </script>
 
+<svelte:head><title>Claude & ChatGPT · chessgpt</title></svelte:head>
+
 <article>
   <h1>Use chessgpt inside Claude or ChatGPT</h1>
   <p class="lead">

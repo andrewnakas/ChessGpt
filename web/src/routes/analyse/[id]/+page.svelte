@@ -483,6 +483,8 @@
   };
 </script>
 
+<svelte:head><title>{game ? `${game.summary.white} vs ${game.summary.black}` : 'Game'} · chessgpt</title></svelte:head>
+
 <svelte:window onkeydown={onkey} />
 
 {#snippet player(p: { name: string; elo: number | null; acc: number | null; side: 'white' | 'black' })}

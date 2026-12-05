@@ -158,6 +158,7 @@
     padding: 1rem 1.2rem;
     margin-top: 1.5rem;
     max-width: 62rem;
+    container-type: inline-size;
   }
   header {
     display: flex;
@@ -179,9 +180,16 @@
     gap: 1.2rem;
     margin-top: 0.8rem;
   }
-  @media (max-width: 760px) {
+  /* Board above the notes when the card is narrow (a phone, or the side
+     column of the wide home page). */
+  @container (max-width: 44rem) {
     .grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .boardcol {
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
     }
   }
   .controls {

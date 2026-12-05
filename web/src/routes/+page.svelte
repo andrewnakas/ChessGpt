@@ -105,7 +105,7 @@
   }
 </script>
 
-{#if loading || games.length}
+{#if games.length}
   <div class="head">
     <h1>Your games</h1>
     <input type="text" placeholder="Filter by player or opening" bind:value={filter} />
@@ -135,6 +135,8 @@
 {:else if error}
   <p class="error">{error}</p>
 {:else if !games.length}
+  <div class="landing">
+  <div class="intro">
   <section class="hero">
     <h2>Get better at chess from your own games.</h2>
     <p class="lead">
@@ -169,7 +171,9 @@
       <span class="muted small">Set up any position and see Stockfish's best lines.</span>
     </a>
   </div>
+  </div>
   <DemoGame />
+  </div>
 {:else}
   <table class="card">
     <thead>
@@ -234,6 +238,18 @@
   }
   .head a {
     margin-left: auto;
+  }
+  /* Wide screens: the pitch on the left, the demo board beside it. */
+  @media (min-width: 1200px) {
+    .landing {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+    .landing :global(.demo) {
+      margin-top: 1rem;
+    }
   }
   .hero {
     max-width: 46rem;

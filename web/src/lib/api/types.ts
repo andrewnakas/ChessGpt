@@ -107,6 +107,12 @@ export type AnalyseGameRequest = {
  */
 elo: number | null, user_side: Side | null, 
 /**
+ * Explain both sides (the user didn't play this game, or wants both).
+ * Overrides `user_side`. Without it, a missing `user_side` means the
+ * side saved on the game.
+ */
+both_sides: boolean, 
+/**
  * Ask the LLM to explain key moments (needs a provider).
  */
 explain: boolean, 

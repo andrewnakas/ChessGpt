@@ -55,7 +55,7 @@ pub async fn sync_user(state: &AppState) -> SyncReport {
     // Newest first; only games where we know which side the user played.
     new_games.sort_by(|a, b| b.date.cmp(&a.date));
     for g in new_games.iter().filter(|g| g.user_side.is_some() && g.ply_count > 0).take(ANALYSE) {
-        let req = AnalyseGameRequest { elo: None, user_side: None, explain: false, force: false };
+        let req = AnalyseGameRequest { elo: None, user_side: None, both_sides: false, explain: false, force: false };
         match start_analysis(state, g.id.clone(), &req).await {
             Ok(_) => report.analysing += 1,
             Err(e) => report.errors.push(e.1),

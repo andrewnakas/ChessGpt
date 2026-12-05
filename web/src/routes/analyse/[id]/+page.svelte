@@ -65,6 +65,8 @@
   let side = $state<Side | 'none'>('none');
   let explain = $state(true);
   let starting = $state(false);
+  /** The analyse form is open again over a finished analysis. */
+  let rerun = $state(false);
 
   onMount(() => {
     load();
@@ -76,8 +78,9 @@
       const [g, s] = await Promise.all([api.game(id), api.settings()]);
       game = g;
       elo = s.elo;
-      side = g.summary.user_side ?? 'none';
-      orientation = g.summary.user_side ?? 'white';
+      const shown = g.analysis ? g.analysis.user_side : g.summary.user_side;
+      side = shown ?? 'none';
+      orientation = shown ?? g.summary.user_side ?? 'white';
       explain = coachAvailable(app.meta?.has_provider);
       analysis = g.analysis;
       if (analysis && (analysis.status === 'queued' || analysis.status === 'running')) listen(analysis.id);
@@ -170,10 +173,12 @@
       const r = await api.analyse(game.summary.id, {
         elo,
         user_side: side === 'none' ? null : side,
+        both_sides: side === 'none',
         explain,
         force
       });
       if (side !== 'none') orientation = side;
+      rerun = false;
       analysis = null;
       listen(r.analysis_id);
     } catch (e) {
@@ -558,7 +563,7 @@
           {#if progress?.stage === 'engine' && progress.total}
             <div class="meter"><div style="width:{(100 * progress.done) / progress.total}%"></div></div>
           {/if}
-        {:else if !analysis || analysis.status === 'failed' || analysis.status === 'cancelled'}
+        {:else if !analysis || analysis.status === 'failed' || analysis.status === 'cancelled' || rerun}
           <form
             class="analyse"
             onsubmit={(e) => {
@@ -581,12 +586,13 @@
             <button class="primary" type="submit" disabled={starting}>
               {analysis ? 'Analyse again' : 'Analyse game'}
             </button>
+            {#if rerun}<button class="ghost small" type="button" onclick={() => (rerun = false)}>Cancel</button>{/if}
           </form>
           {#if analysis?.error}<p class="error small">{analysis.error}</p>{/if}
         {:else if analysis.status === 'done'}
           <div class="done muted small">
-            Analysed for {analysis.elo} ({analysis.tier}) with {analysis.engine}.
-            <button class="ghost small" onclick={() => startAnalysis(true)}>Re-run</button>
+            Analysed for {analysis.elo} ({analysis.tier}){analysis.user_side === 'white' ? ' as White' : analysis.user_side === 'black' ? ' as Black' : ', both sides'} with {analysis.engine}.
+            <button class="ghost small" onclick={() => (rerun = true)}>Re-run…</button>
             <button class="ghost small" onclick={shareGame}>{shareMsg ?? 'Share link'}</button>
           </div>
         {/if}

@@ -248,6 +248,11 @@ pub struct AnalyseGameRequest {
     /// Explain for this rating; defaults to the user's setting.
     pub elo: Option<u32>,
     pub user_side: Option<Side>,
+    /// Explain both sides (the user didn't play this game, or wants both).
+    /// Overrides `user_side`. Without it, a missing `user_side` means the
+    /// side saved on the game.
+    #[serde(default)]
+    pub both_sides: bool,
     /// Ask the LLM to explain key moments (needs a provider).
     pub explain: bool,
     /// Discard any previous analysis and start over.

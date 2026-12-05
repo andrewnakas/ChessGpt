@@ -124,9 +124,12 @@
   .moves :global(.moves) {
     flex: 1;
   }
+  .layout > * {
+    min-width: 0;
+  }
   @media (max-width: 900px) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

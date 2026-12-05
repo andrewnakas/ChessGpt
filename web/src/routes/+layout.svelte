@@ -116,9 +116,12 @@
 
 {#if app.guest}
   <div class="offline guest">
-    <b>You're trying chessgpt as a guest.</b> Your games stay on this device<span class="more"> and Stockfish runs in
-    your browser</span>. <a href="/login?create=1">Create a free account</a> to keep them everywhere<span class="more"> and to get
-    puzzles from your mistakes, drills that learn from your games, and the coach</span>.
+    <!-- {' '} keeps the space: Svelte drops whitespace at the start of an element. -->
+    <b>You're trying chessgpt as a guest.</b> Your games stay on this device<span class="more"
+      >{' '}and Stockfish runs in your browser</span
+    >. <a href="/login?create=1">Create a free account</a> to keep them everywhere<span class="more"
+      >{' '}and to get puzzles from your mistakes, drills that learn from your games, and the coach</span
+    >.
   </div>
 {:else if app.mode === 'browser'}
   <div class="offline">

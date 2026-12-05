@@ -175,6 +175,12 @@
     flex-direction: column;
     gap: 0.6rem;
   }
+  /* Let the columns shrink below the board's own size, or the board keeps
+     its height-based width and runs off a phone screen. */
+  .left,
+  .right {
+    min-width: 0;
+  }
   .boardrow {
     display: grid;
     grid-template-columns: 22px 1fr;
@@ -211,7 +217,7 @@
   }
   @media (max-width: 1000px) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

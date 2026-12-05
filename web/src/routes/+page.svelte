@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import { goto } from '$app/navigation';
   import { api } from '$lib/api/client';
   import type { DailyStatus, GameSummary } from '$lib/api/types';
@@ -18,9 +19,11 @@
     if (!name) return;
     importing = true;
     error = null;
+    track('review_games', { site });
     try {
       const r = await api.importGames({ source: site, username: name, max: 20 });
       if (r.errors.length && !r.games.length) throw new Error(r.errors[0]);
+      track('import_games', { source: site, games: r.games.length, from: 'home' });
       for (const g of r.games) {
         const side = g.white.toLowerCase() === name.toLowerCase() ? 'white' : g.black.toLowerCase() === name.toLowerCase() ? 'black' : null;
         if (side && !g.user_side) await api.setSide(g.id, side).catch(() => null);
@@ -28,6 +31,7 @@
       if (r.games[0]) await goto(`/analyse/${r.games[0].id}`);
     } catch (err) {
       error = (err as Error).message;
+      track('import_failed', { source: site, from: 'home' });
     } finally {
       importing = false;
     }

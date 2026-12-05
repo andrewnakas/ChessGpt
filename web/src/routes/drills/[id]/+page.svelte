@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import type { DrawShape } from '@lichess-org/chessground/draw';
   import type { Key } from '@lichess-org/chessground/types';
   import { goto } from '$app/navigation';
@@ -112,6 +113,7 @@
     if (!set || !item || result) return;
     result = solved ? 'solved' : 'missed';
     endedAt = Date.now();
+    track('drill_answer', { solved, hints });
     try {
       set = await api.drillAttempt(set.id, item.id, { solved, ms: Date.now() - started, hints_used: hints });
     } catch (e) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import { goto } from '$app/navigation';
   import { api } from '$lib/api/client';
   import type { ImportRequest, ImportResponse, Settings } from '$lib/api/types';
@@ -53,9 +54,11 @@
         req = { source: 'chesscom', username: username.trim(), max };
       }
       result = await api.importGames(req);
+      track('import_games', { source: req.source, games: result.games.length, from: 'import' });
       if (result.games.length === 1) goto(`/analyse/${result.games[0].id}`);
     } catch (err) {
       error = (err as Error).message;
+      track('import_failed', { from: 'import' });
     } finally {
       busy = false;
     }

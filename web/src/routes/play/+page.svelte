@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { track } from '$lib/track';
   import type { Key } from '@lichess-org/chessground/types';
   import { goto } from '$app/navigation';
   import { getContext, onMount } from 'svelte';
@@ -44,6 +45,7 @@
     result = !o?.winner ? '1/2-1/2' : o.winner === 'white' ? '1-0' : '0-1';
     resultText = !o?.winner ? 'Draw.' : o.winner === side ? 'You won.' : 'The bot won.';
     playing = false;
+    track('play_end', { outcome: !o?.winner ? 'draw' : o.winner === side ? 'win' : 'loss', bot_elo: elo });
     return true;
   }
 
@@ -79,6 +81,7 @@
     lastMove = null;
     result = null;
     playing = true;
+    track('play_start', { side, bot_elo: elo });
     if (side === 'black') void botMove();
   }
 
@@ -87,6 +90,7 @@
     playing = false;
     result = side === 'white' ? '0-1' : '1-0';
     resultText = 'You resigned.';
+    track('play_end', { outcome: 'resign', bot_elo: elo });
   }
 
   function onmove(orig: Key, dest: Key, promotion?: PromotionRole) {
@@ -114,6 +118,7 @@
   }
 
   async function analyse() {
+    track('play_analyse');
     busy = true;
     error = null;
     try {

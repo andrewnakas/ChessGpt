@@ -28,7 +28,7 @@
         const side = g.white.toLowerCase() === name.toLowerCase() ? 'white' : g.black.toLowerCase() === name.toLowerCase() ? 'black' : null;
         if (side && !g.user_side) await api.setSide(g.id, side).catch(() => null);
       }
-      if (r.games[0]) await goto(`/analyse/${r.games[0].id}`);
+      if (r.games[0]) await goto(`/analyse/${r.games[0].id}?review`);
     } catch (err) {
       error = (err as Error).message;
       track('import_failed', { source: site, from: 'home' });
@@ -155,8 +155,9 @@
         <option value="lichess">Lichess</option>
         <option value="chesscom">Chess.com</option>
       </select>
-      <input type="text" bind:value={username} placeholder="Your username" autocomplete="username" />
-      <button class="primary" type="submit" disabled={importing || !username.trim()}>
+      <input type="text" bind:value={username} placeholder="Your username" autocomplete="username" required />
+      <!-- Not disabled while empty: a greyed-out main button reads as broken. Submitting empty asks for the name. -->
+      <button class="primary" type="submit" disabled={importing}>
         {importing ? 'Fetching games…' : 'Review my games'}
       </button>
     </form>

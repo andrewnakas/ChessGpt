@@ -2,6 +2,8 @@
 //! move the Lichess way, compute accuracy. Then a deeper MultiPV pass on the
 //! key moments so explanations can cite real alternatives and refutations.
 
+use std::collections::VecDeque;
+
 use api_types::{MoveEval, Score, Side};
 use chess_core::accuracy::{game_accuracy, move_accuracy};
 use chess_core::book::book_prefix;
@@ -9,7 +11,7 @@ use chess_core::classify::{MoveInput, judge};
 use chess_core::pgn::ParsedGame;
 use chess_core::position::{fen_key, parse_fen, phase, pv_to_san};
 use engine::{Analysis, AnalysisRequest, EngineError, EnginePool, Limit, Priority, Terminal};
-use futures::stream::{FuturesOrdered, StreamExt};
+use futures::future::join;
 use shakmaty::{Color, Position};
 use tokio_util::sync::CancellationToken;
 
@@ -58,22 +60,24 @@ pub async fn engine_pass(
     let keys_after: Vec<String> = positions.iter().skip(1).map(fen_key).collect();
     let (book, _) = book_prefix(&keys_after);
 
-    // Queue every position at once so all engine workers stay busy; results
-    // are consumed in order.
-    let mut pending = FuturesOrdered::new();
+    // Queue every position up front so all engine workers stay busy, one by
+    // one in ply order: a worker's hash table carries over between searches,
+    // so a fixed order keeps the evals reproducible. Results are consumed in
+    // order; returning early drops the handles, which cancels queued jobs.
+    let mut pending = VecDeque::with_capacity(fens.len());
     for f in &fens {
         let req = AnalysisRequest { fen: f.clone(), multipv: 1, limit, priority: Priority::Batch };
-        let pool = pool.clone();
-        pending.push_back(async move { pool.analyse(req).await });
+        pending.push_back(pool.enqueue(req).await?);
     }
 
     let mut analyses: Vec<Analysis> = Vec::with_capacity(fens.len());
     let mut moves = Vec::with_capacity(game.moves.len());
-    while let Some(res) = tokio::select! {
-        biased;
-        _ = cancel.cancelled() => return Err(AnalysisError::Cancelled),
-        r = pending.next() => r,
-    } {
+    while let Some(handle) = pending.pop_front() {
+        let res = tokio::select! {
+            biased;
+            _ = cancel.cancelled() => return Err(AnalysisError::Cancelled),
+            r = handle.finish() => r,
+        };
         analyses.push(res?);
         let i = analyses.len() - 1;
         if i == 0 {
@@ -147,38 +151,30 @@ pub async fn deep_pass(
     limit: Limit,
     cancel: &CancellationToken,
 ) -> Result<Vec<MomentContext>, AnalysisError> {
-    let mut futs = FuturesOrdered::new();
+    // Queued one by one in order, like `engine_pass`, so results are reproducible.
+    let mut pending = VecDeque::with_capacity(plies.len());
     for &ply in plies {
         let pm = game
             .moves
             .get(ply as usize - 1)
             .ok_or_else(|| AnalysisError::Game(format!("no ply {ply}")))?
             .clone();
-        let pool = pool.clone();
-        futs.push_back(async move {
-            let before = pool.analyse(AnalysisRequest {
-                fen: pm.fen_before.clone(),
-                multipv,
-                limit,
-                priority: Priority::Batch,
-            });
-            let after = pool.analyse(AnalysisRequest {
-                fen: pm.fen_after.clone(),
-                multipv: 1,
-                limit,
-                priority: Priority::Batch,
-            });
-            let (b, a) = tokio::join!(before, after);
-            Ok::<_, EngineError>((pm, b?, a?))
-        });
+        let before = pool
+            .enqueue(AnalysisRequest { fen: pm.fen_before.clone(), multipv, limit, priority: Priority::Batch })
+            .await?;
+        let after = pool
+            .enqueue(AnalysisRequest { fen: pm.fen_after.clone(), multipv: 1, limit, priority: Priority::Batch })
+            .await?;
+        pending.push_back((pm, before, after));
     }
     let mut out = vec![];
-    while let Some(r) = tokio::select! {
-        biased;
-        _ = cancel.cancelled() => return Err(AnalysisError::Cancelled),
-        r = futs.next() => r,
-    } {
-        let (pm, b, a) = r?;
+    while let Some((pm, before, after)) = pending.pop_front() {
+        let (b, a) = tokio::select! {
+            biased;
+            _ = cancel.cancelled() => return Err(AnalysisError::Cancelled),
+            r = join(before.finish(), after.finish()) => r,
+        };
+        let (b, a) = (b?, a?);
         let pos_b = parse_fen(&pm.fen_before).map_err(|e| AnalysisError::Game(e.to_string()))?;
         let pos_a = parse_fen(&pm.fen_after).map_err(|e| AnalysisError::Game(e.to_string()))?;
         let lines_before = b.lines.iter().map(|l| (l.score, pv_to_san(&pos_b, &l.pv))).collect();

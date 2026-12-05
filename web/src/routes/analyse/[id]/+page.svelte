@@ -1,6 +1,6 @@
 <script lang="ts">
   import { track } from '$lib/track';
-  import { goto } from '$app/navigation';
+  import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import { coachAvailable, device } from '$lib/llm/device.svelte';
   import type { DrawShape } from '@lichess-org/chessground/draw';
@@ -89,6 +89,18 @@
       const linked = parseInt(page.url.searchParams.get('ply') ?? '', 10);
       if (linked > 0 && linked <= g.moves.length) ply = linked;
       else if (analysis?.status === 'done' && firstKey) ply = firstKey;
+      // "Review my games" on the home page: the side is known from the username, so
+      // start straight away, at the rating this game records for the player.
+      if (page.url.searchParams.has('review')) {
+        const url = new URL(page.url);
+        url.searchParams.delete('review');
+        replaceState(url, page.state);
+        if (!analysis && shown) {
+          const own = shown === 'white' ? g.summary.white_elo : g.summary.black_elo;
+          if (own) elo = own;
+          void startAnalysis();
+        }
+      }
     } catch (e) {
       loadError = (e as Error).message;
     }

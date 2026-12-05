@@ -11,7 +11,7 @@
     // The Worker sees page requests too, to send 404 for paths the app doesn't
     // have. Build output and other static files skip it.
     "run_worker_first": ["/*", "!/_app/*", "!/engine/*", "!/openings/*", "!/og.png",
-      "!/logo-200.png", "!/favicon.svg", "!/robots.txt", "!/sitemap.xml"]
+      "!/logo-200.png", "!/favicon.svg", "!/robots.txt", "!/sitemap.xml", "!/llms.txt"]
   },
   "vars": {
     // The chessgpt server, reached through the Cloudflare Tunnel.

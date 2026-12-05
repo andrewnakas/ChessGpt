@@ -1,0 +1,20 @@
+# chessgpt
+
+> chessgpt (https://chessgpt.com) is a free, open-source chess coach. Import your Lichess or Chess.com games: Stockfish reviews every move, a language model explains the moments that mattered at your level, and your mistakes become puzzles and drills.
+
+- Works without an account: Stockfish runs in the browser and games are saved on the device. A free account keeps games on every device and adds the coach, puzzles from your mistakes and drills that learn from your games.
+- Every move the coach mentions is checked against Stockfish and the rules of chess, and each explanation shows whether it passed.
+- Inaccuracies, mistakes, blunders and accuracy use the same formulas as Lichess, so the numbers are comparable.
+- Source code: https://github.com/andrewnakas/ChessGpt (AGPL-3.0).
+
+## Pages
+
+- [Review your games](https://chessgpt.com/): start here; enter a Lichess or Chess.com username to review recent games.
+- [Import games](https://chessgpt.com/import): from Lichess or Chess.com by username, or paste a PGN, a FEN or a Lichess game link.
+- [Play a bot](https://chessgpt.com/play): Stockfish held back to play like a person rated 600 to 2600; the game is reviewed afterwards.
+- [Drills](https://chessgpt.com/drills): one idea trained four ways, and a free daily drill of five positions.
+- [Train](https://chessgpt.com/train): puzzles from your own mistakes, plus Lichess puzzles for the pattern you miss most.
+- [Analysis board](https://chessgpt.com/board): Stockfish in the browser for any position.
+- [Use chessgpt in Claude or ChatGPT](https://chessgpt.com/connect): an MCP connector (https://chessgpt.com/mcp) that gives the assistant Stockfish, move checking and the user's game library. No API key needed.
+- [About, source and licenses](https://chessgpt.com/about)
+- [Privacy policy](https://chessgpt.com/privacy)

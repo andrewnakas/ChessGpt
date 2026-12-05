@@ -109,6 +109,9 @@
   }
 </script>
 
+<!-- Set here too: client-side navigation keeps the last page's title otherwise. -->
+<svelte:head><title>chessgpt: free chess coach that reviews your games</title></svelte:head>
+
 {#if games.length}
   <div class="head">
     <h1>Your games</h1>

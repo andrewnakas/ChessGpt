@@ -214,6 +214,8 @@ cg-container .cg-custom-svgs {
   font-size: 10px;
   font-weight: 600;
   opacity: 0.9;
+  /* above resting pieces (z-index 2), below a dragged one */
+  z-index: 3;
 }
 .cg-wrap coords.ranks {
   left: auto;
@@ -236,6 +238,8 @@ cg-container .cg-custom-svgs {
   height: auto;
   align-items: flex-end;
   text-align: left;
+  /* files are lowercase in chess notation (e4, not E4) */
+  text-transform: none;
 }
 .cg-wrap coords.files coord {
   flex: 1 1 0;

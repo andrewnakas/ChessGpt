@@ -87,8 +87,12 @@
     <div>
       <h2>Your focus</h2>
       <p class="muted small">
-        {#if data.focus.length}
-          The ideas behind most of your mistakes: {data.focus.slice(0, 2).map(tagLabel).join(' and ')}.
+        {#if data.focus_from_games}
+          {@const mine = data.focus.slice(0, Math.min(2, data.focus_from_games))}
+          The {mine.length > 1 ? 'ideas' : 'idea'} behind most of your mistakes: {mine.map(tagLabel).join(' and ')}.
+        {:else if data.focus.length}
+          Basics to start with: {data.focus.slice(0, 2).map(tagLabel).join(' and ')}. <a href="/">Review your games</a>
+          and this switches to the ideas behind your own mistakes.
         {/if}
         A set is about 9 positions and takes 5–10 minutes. This week: <b>{data.week_done}/{data.week_goal}</b> sets.
       </p>

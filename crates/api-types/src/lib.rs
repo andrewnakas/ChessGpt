@@ -496,6 +496,9 @@ pub struct DrillOverview {
     pub techniques: Vec<TechniqueMastery>,
     /// Weakest first; what the weekly plan drills.
     pub focus: Vec<String>,
+    /// How many of `focus`, from the front, come from the user's own mistakes.
+    /// The rest are basics for their rating (all of them before any game is analysed).
+    pub focus_from_games: u32,
     /// Sets finished in the last 7 days, against the weekly goal.
     pub week_done: u32,
     pub week_goal: u32,

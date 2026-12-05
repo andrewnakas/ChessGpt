@@ -85,6 +85,7 @@ export function overview(weakTags: string[], daily: DailyStatus): DrillOverview 
   return {
     techniques,
     focus: focusOf(weakTags),
+    focus_from_games: Math.min(mineOf(weakTags).length, focusOf(weakTags).length),
     week_done: s.sets.filter((x) => x.completed_at && x.completed_at >= Date.now() - WEEK_MS).length,
     week_goal: 5,
     daily,
@@ -108,11 +109,14 @@ export function guestTag(source: DrillSource, weakTags: string[]): string {
   return focusOf(weakTags)[0];
 }
 
+/** The drillable techniques among the player's mistakes, weakest first. */
+function mineOf(weakTags: string[]): string[] {
+  return weakTags.filter((t, i, a) => DRILLABLE.includes(t) && a.indexOf(t) === i);
+}
+
 /** Weakest techniques first, then the basics. */
 function focusOf(weakTags: string[]): string[] {
-  return [...weakTags.filter((t) => DRILLABLE.includes(t)), 'hanging_piece', 'fork']
-    .filter((t, i, a) => a.indexOf(t) === i)
-    .slice(0, 3);
+  return [...mineOf(weakTags), 'hanging_piece', 'fork'].filter((t, i, a) => a.indexOf(t) === i).slice(0, 3);
 }
 
 export function remember(set: DrillSet): DrillSet {

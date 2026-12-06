@@ -28,8 +28,8 @@
   <h2>Sign in with Lichess</h2>
   <p>
     When you choose to sign in with Lichess, Lichess asks for your permission and then tells us your Lichess account id
-    and username. We never see your Lichess password. The Lichess token is stored (encrypted) because Lichess only
-    serves your game list and the opening explorer to signed-in apps. chessgpt only reads data; it never posts, plays or
+    and username. We never see your Lichess password. The Lichess token is stored (encrypted) because Lichess's opening
+    explorer only answers signed-in apps. chessgpt only reads data; it never posts, plays or
     changes anything on your Lichess account. You can unlink Lichess in Settings and revoke chessgpt's access from your
     Lichess account settings at any time. There is no sign-in with Chess.com: to review Chess.com games you give your
     Chess.com username, and the games are read from Chess.com's public data API.

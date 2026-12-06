@@ -124,6 +124,8 @@
 
 <svelte:window onkeydown={onkey} />
 
+<h1 class="sr-only">Analysis board</h1>
+
 <div class="layout">
   <section class="left">
     <div class="boardrow">

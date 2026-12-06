@@ -16,5 +16,12 @@
 - [Train](https://chessgpt.com/train): puzzles from your own mistakes, plus Lichess puzzles for the pattern you miss most.
 - [Analysis board](https://chessgpt.com/board): Stockfish in the browser for any position.
 - [Use chessgpt in Claude or ChatGPT](https://chessgpt.com/connect): an MCP connector (https://chessgpt.com/mcp) that gives the assistant Stockfish, move checking and the user's game library. No API key needed.
+- [FAQ](https://chessgpt.com/faq): is it free, accounts, accuracy, Chess.com and Lichess import, privacy, open source.
 - [About, source and licenses](https://chessgpt.com/about)
 - [Privacy policy](https://chessgpt.com/privacy)
+
+## Guides
+
+- [How to review your chess games for free](https://chessgpt.com/guides/free-chess-game-review): step by step, for Lichess and Chess.com games.
+- [How to stop blundering in chess](https://chessgpt.com/guides/how-to-stop-blundering): the four patterns behind most blunders and a check before every move.
+- [Chess accuracy explained](https://chessgpt.com/guides/chess-accuracy-explained): the Lichess win%, judgement and accuracy formulas, with worked examples.

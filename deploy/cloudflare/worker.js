@@ -10,7 +10,7 @@ const ORIGIN_DOWN = new Set([502, 504, 520, 521, 522, 523, 524, 530]);
 // Every page of the web app. web/src/lib/app-routes.test.ts checks this list
 // against web/src/routes, so a new page can't be left out.
 const APP_PAGE =
-  /^\/(?:|about|board|connect|drills|import|login|play|privacy|progress|settings|terms|train|(?:analyse|drills|share)\/[^/]+)\/?$/;
+  /^\/(?:|about|board|connect|drills|faq|guides|import|login|play|privacy|progress|settings|terms|train|guides\/(?:free-chess-game-review|how-to-stop-blundering|chess-accuracy-explained)|(?:analyse|drills|share)\/[^/]+)\/?$/;
 
 /** @param {string} path */
 export function isAppPage(path) {
@@ -67,6 +67,30 @@ export const PAGE_META = {
     title: 'About · chessgpt',
     description:
       'chessgpt is an open-source chess coach: Stockfish analyses your games and a language model explains the key moments, with every move it mentions checked.'
+  },
+  '/faq': {
+    title: 'FAQ · chessgpt',
+    description:
+      'Answers about chessgpt: is it free, do you need an account, how accuracy is calculated, reviewing Chess.com and Lichess games, and privacy.'
+  },
+  '/guides': {
+    title: 'Chess improvement guides · chessgpt',
+    description: 'Practical guides to getting better at chess from your own games: free game review, cutting out blunders and what accuracy means.'
+  },
+  '/guides/free-chess-game-review': {
+    title: 'How to review your chess games for free · chessgpt',
+    description:
+      'A step-by-step way to review your Lichess and Chess.com games with Stockfish for free, and what to look for so each review makes you better.'
+  },
+  '/guides/how-to-stop-blundering': {
+    title: 'How to stop blundering in chess · chessgpt',
+    description:
+      'The four patterns behind most chess blunders below 1800, and a ten-second check before every move that catches most of them.'
+  },
+  '/guides/chess-accuracy-explained': {
+    title: 'Chess accuracy explained · chessgpt',
+    description:
+      'How chess accuracy and inaccuracy, mistake and blunder labels are calculated from Stockfish, with the exact Lichess formulas and examples.'
   },
   '/privacy': { title: 'Privacy policy · chessgpt', description: 'What chessgpt collects, why, who else is involved, and how to delete it.' },
   '/terms': { title: 'Terms of service · chessgpt', description: 'The terms of service for chessgpt.com.' },

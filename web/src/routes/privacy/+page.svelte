@@ -2,7 +2,7 @@
   import LegalPage from '$lib/components/LegalPage.svelte';
 </script>
 
-<LegalPage title="Privacy policy" updated="December 4, 2026">
+<LegalPage title="Privacy policy" updated="December 5, 2026">
   <p>
     chessgpt (chessgpt.com, "we") is a free, open-source chess coach. This policy explains what we collect, why, who
     else is involved, and how to delete it. The short version: we collect only what is needed to run the coach, we
@@ -18,22 +18,21 @@
 
   <h2>What we store when you create an account</h2>
   <ul>
-    <li><b>Sign-in details.</b> Your email address and a salted Argon2 hash of your password, or, if you sign in with Lichess or Chess.com, the account id and username that service gives us.</li>
+    <li><b>Sign-in details.</b> Your email address and a salted Argon2 hash of your password, or, if you sign in with Lichess, the Lichess account id and username.</li>
     <li><b>Your chess data.</b> Games you import, engine analyses, coach explanations, drills, puzzles, progress estimates and coach chats.</li>
     <li><b>Settings.</b> Your rating, linked Lichess and Chess.com usernames, and, if you add them, a Lichess API token and API keys for an AI provider. Tokens and keys are encrypted at rest.</li>
     <li><b>Connections.</b> If you connect chessgpt to Claude or ChatGPT, the access tokens for that connection.</li>
     <li><b>A session cookie</b> (<code>chessgpt_session</code>) that keeps you signed in. It is HttpOnly and expires after 30 days.</li>
   </ul>
 
-  <h2>Sign in with Chess.com</h2>
+  <h2>Sign in with Lichess</h2>
   <p>
-    When you choose "Continue with Chess.com", Chess.com asks for your permission and then tells us your Chess.com
-    account id and username. That is all we keep. We never see your Chess.com password, we do not store Chess.com
-    access tokens, and we do not keep other profile details (such as email, avatar or country) even if Chess.com
-    includes them. Your username is used to import your games from Chess.com's public data API and keep them in sync.
-    We only read data; chessgpt never posts, plays or changes anything on your Chess.com account. You can unlink
-    Chess.com in Settings and revoke chessgpt's access from your Chess.com account settings at any time. Sign in with
-    Lichess works the same way; the Lichess token is stored (encrypted) because it also unlocks the opening explorer.
+    When you choose to sign in with Lichess, Lichess asks for your permission and then tells us your Lichess account id
+    and username. We never see your Lichess password. The Lichess token is stored (encrypted) because Lichess only
+    serves your game list and the opening explorer to signed-in apps. chessgpt only reads data; it never posts, plays or
+    changes anything on your Lichess account. You can unlink Lichess in Settings and revoke chessgpt's access from your
+    Lichess account settings at any time. There is no sign-in with Chess.com: to review Chess.com games you give your
+    Chess.com username, and the games are read from Chess.com's public data API.
   </p>
 
   <h2>How we use it</h2>
@@ -49,9 +48,9 @@
   <h2>Services we rely on</h2>
   <ul>
     <li><b>Cloudflare</b> serves the website and routes traffic to our server.</li>
-    <li><b>Oracle Cloud</b> hosts the server and database, in the United States.</li>
+    <li>The server and database run on a computer we operate ourselves, in the United States.</li>
     <li><b>Google Analytics</b> counts visits, page views and which features are used on chessgpt.com (for example "analysed a game" or "finished a game against the bot", never the game itself, your username or anything you type). It sets its own cookies; you can block it with any content blocker or Google's opt-out add-on.</li>
-    <li><b>Lichess and Chess.com</b> provide sign-in and your public games when you use those features. Their own privacy policies apply to your accounts there.</li>
+    <li><b>Lichess</b> provides sign-in, and <b>Lichess and Chess.com</b> provide your public games, when you use those features. Their own privacy policies apply to your accounts there.</li>
     <li><b>Hugging Face</b> hosts the coach model your browser downloads if you turn on the on-device coach.</li>
     <li><b>An AI provider you choose.</b> If you add your own API key (for example Anthropic or OpenAI), the positions and questions you send to the coach go to that provider under its terms.</li>
     <li><b>Claude or ChatGPT</b>, only if you connect chessgpt to them; they can then read the chess data you ask them about.</li>

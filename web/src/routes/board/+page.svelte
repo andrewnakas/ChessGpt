@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { building } from '$app/environment';
   import { page } from '$app/state';
   import { coachAvailable } from '$lib/llm/device.svelte';
   import type { DrawShape } from '@lichess-org/chessground/draw';
@@ -14,7 +15,8 @@
 
   const app = getContext<{ meta: Meta | null }>('app');
 
-  const initial = page.url.searchParams.get('fen');
+  // The static HTML is built without a query string; the browser reads ?fen= itself.
+  const initial = building ? null : page.url.searchParams.get('fen');
   let startFen = $state(initial && isValidFen(initial) ? initial : START_FEN);
   let line = $state<Played[]>([]);
   let cursor = $state(0);

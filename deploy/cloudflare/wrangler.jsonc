@@ -7,7 +7,9 @@
   "assets": {
     "directory": "../../web/build",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // No asset-layer fallback: index.html is the prerendered home page, so the
+    // Worker serves spa.html (the app shell) for other routes itself.
+    "not_found_handling": "none",
     // The Worker sees page requests too, to send 404 for paths the app doesn't
     // have. Build output and other static files skip it.
     "run_worker_first": ["/*", "!/_app/*", "!/engine/*", "!/openings/*", "!/og.png",

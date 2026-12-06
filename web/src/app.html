@@ -18,6 +18,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="chessgpt: get better at chess from your own games. A board shows Morphy's 17.Rd8# from the Opera Game." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Players with games see "Loading…" instead of the home page intro (app.css).
+      try {
+        if (localStorage.getItem('chessgpt.has-games') === '1') document.documentElement.dataset.hasGames = '';
+      } catch {}
+    </script>
     <!-- Google Analytics, only on chessgpt.com (not on self-hosted copies). GA4's
          enhanced measurement records the SPA's page changes from history events. -->
     <script>

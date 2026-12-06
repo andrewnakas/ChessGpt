@@ -18,6 +18,54 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="chessgpt: get better at chess from your own games. A board shows Morphy's 17.Rd8# from the Opera Game." />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- What chessgpt is, for search engines and AI answer engines (schema.org). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://chessgpt.com/#website",
+            "url": "https://chessgpt.com/",
+            "name": "chessgpt",
+            "description": "Free chess coach that reviews your games."
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://chessgpt.com/#app",
+            "name": "chessgpt",
+            "url": "https://chessgpt.com/",
+            "description": "Free, open-source chess coach: import your Lichess or Chess.com games, get every move reviewed by Stockfish and the key moments explained at your level, then train on puzzles and drills made from your own mistakes.",
+            "applicationCategory": "GameApplication",
+            "applicationSubCategory": "Chess analysis and training",
+            "operatingSystem": "Any (runs in a web browser)",
+            "browserRequirements": "Requires JavaScript and WebAssembly",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "image": "https://chessgpt.com/og.png",
+            "featureList": [
+              "Game review with Stockfish for Lichess and Chess.com games",
+              "Mistakes, blunders and accuracy computed with the same formulas as Lichess",
+              "Plain-language explanations of key moments, checked move by move against Stockfish",
+              "Puzzles made from your own mistakes",
+              "Drills that train one tactical idea four ways, plus a free daily drill",
+              "A bot rated 600 to 2600 that plays like a person of that rating",
+              "Analysis board with Stockfish in the browser",
+              "Connector for Claude and ChatGPT (MCP)"
+            ],
+            "isPartOf": { "@id": "https://chessgpt.com/#website" }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "codeRepository": "https://github.com/andrewnakas/ChessGpt",
+            "programmingLanguage": ["Rust", "TypeScript", "Svelte"],
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "targetProduct": { "@id": "https://chessgpt.com/#app" }
+          }
+        ]
+      }
+    </script>
     <!-- Google Analytics, only on chessgpt.com (not on self-hosted copies). GA4's
          enhanced measurement records the SPA's page changes from history events. -->
     <script>

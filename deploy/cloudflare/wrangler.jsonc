@@ -1,6 +1,8 @@
 {
   // Deploy: from the repo root, after `cd web && npm run build`:
   //   npx wrangler deploy --config deploy/cloudflare/wrangler.jsonc
+  // then tell Bing and other IndexNow search engines the pages changed:
+  //   node deploy/cloudflare/indexnow.mjs
   "name": "chessgpt",
   "main": "./worker.js",
   "compatibility_date": "2026-09-01",
@@ -11,7 +13,8 @@
     // The Worker sees page requests too, to send 404 for paths the app doesn't
     // have. Build output and other static files skip it.
     "run_worker_first": ["/*", "!/_app/*", "!/engine/*", "!/openings/*", "!/og.png",
-      "!/logo-200.png", "!/favicon.svg", "!/robots.txt", "!/sitemap.xml", "!/llms.txt"]
+      "!/logo-200.png", "!/favicon.svg", "!/robots.txt", "!/sitemap.xml", "!/llms.txt",
+      "!/99d434f4d93b0282dd3cec37e879575f.txt"]
   },
   "vars": {
     // The chessgpt server, reached through the Cloudflare Tunnel.

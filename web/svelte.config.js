@@ -9,6 +9,8 @@ export default {
     // other route is the single-page app, served from spa.html by the Rust server
     // and the Cloudflare Worker.
     adapter: adapter({ fallback: 'spa.html', strict: false }),
+    // Absolute /_app/ paths, like the shell's, so /about/ (trailing slash) loads too.
+    paths: { relative: false },
     prerender: {
       // Links into the Rust server (sign-in with Lichess, the API) aren't pages
       // of this build; anything else that fails to render is a real error.

@@ -8,7 +8,8 @@
   let data = $state<DrillOverview | null>(null);
   let error = $state<string | null>(null);
   let building = $state<string | null>(null);
-  let pro = $state(readPro());
+  // Read after mount: the static HTML can't know this browser's choice.
+  let pro = $state(false);
 
   function readPro(): boolean {
     try {
@@ -27,6 +28,7 @@
   }
 
   onMount(async () => {
+    pro = readPro();
     try {
       data = await api.drills();
     } catch (e) {

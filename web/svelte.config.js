@@ -5,7 +5,19 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 export default {
   preprocess: vitePreprocess(),
   kit: {
-    // Single-page app: the Rust server serves index.html for client routes.
-    adapter: adapter({ fallback: 'index.html', strict: false })
+    // Public pages are built to static HTML (see src/lib/prerendered.ts); every
+    // other route is the single-page app, served from spa.html by the Rust server
+    // and the Cloudflare Worker.
+    adapter: adapter({ fallback: 'spa.html', strict: false }),
+    // Absolute /_app/ paths, like the shell's, so /about/ (trailing slash) loads too.
+    paths: { relative: false },
+    prerender: {
+      // Links into the Rust server (sign-in with Lichess, the API) aren't pages
+      // of this build; anything else that fails to render is a real error.
+      handleHttpError: ({ path, message }) => {
+        if (/^\/(api|auth|oauth|mcp|\.well-known)(\/|$)/.test(path)) return;
+        throw new Error(message);
+      }
+    }
   }
 };

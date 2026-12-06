@@ -1,13 +1,16 @@
 <script lang="ts">
   import { getContext, onMount } from 'svelte';
-  import { api, type Account } from '$lib/api/client';
+  import { api, whenReady, type Account } from '$lib/api/client';
 
   const app = getContext<{ account: Account | null; accounts: boolean; mode: string; guest: boolean }>('app');
-  const mcpUrl = $derived(typeof location !== 'undefined' ? `${location.origin}/mcp` : '/mcp');
+  // chessgpt.com's address in the static HTML; a self-hosted copy shows its own once loaded.
+  let mcpUrl = $state('https://chessgpt.com/mcp');
   let copied = $state(false);
   let connections = $state<{ client_id: string; name: string; last_used: number }[]>([]);
 
   onMount(async () => {
+    mcpUrl = `${location.origin}/mcp`;
+    await whenReady();
     if (!app.accounts || app.account) {
       try {
         connections = await api.connections();

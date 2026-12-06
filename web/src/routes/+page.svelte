@@ -72,6 +72,7 @@
   onMount(async () => {
     try {
       games = await api.games();
+      rememberHasGames(games.length > 0);
       void countLocal();
       api.drills().then((d) => (daily = d.daily)).catch(() => null);
     } catch (e) {
@@ -80,6 +81,19 @@
       loading = false;
     }
   });
+
+  // The static HTML shows the intro, which is what new visitors and search engines
+  // should see. A visitor who has games gets a "Loading…" line instead until the
+  // list arrives: app.html reads this flag before the page paints.
+  function rememberHasGames(has: boolean) {
+    try {
+      localStorage.setItem('chessgpt.has-games', has ? '1' : '0');
+    } catch {
+      /* private mode */
+    }
+    if (has) document.documentElement.dataset.hasGames = '';
+    else delete document.documentElement.dataset.hasGames;
+  }
 
   const shown = $derived(
     games.filter((g) => {
@@ -138,14 +152,15 @@
 {/if}
 
 {#if loading}
-  <p class="muted"><span class="spinner"></span> Loading…</p>
-{:else if error}
+  <p class="muted returning-only"><span class="spinner"></span> Loading…</p>
+{/if}
+{#if error}
   <p class="error">{error}</p>
 {:else if !games.length}
-  <div class="landing">
+  <div class="landing" class:pending={loading}>
   <div class="intro">
   <section class="hero">
-    <h2>Get better at chess from your own games.</h2>
+    <h1>Get better at chess from your own games.</h1>
     <p class="lead">
       Stockfish reviews every move, finds the moments that decided the game, and turns your mistakes into training:
       puzzles from your own positions, and drills that teach the same idea several ways until it sticks.
@@ -263,7 +278,7 @@
     max-width: 46rem;
     margin: 1rem 0 1.5rem;
   }
-  .hero h2 {
+  .hero h1 {
     font-size: 1.8rem;
     margin: 0 0 0.5rem;
   }

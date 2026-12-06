@@ -149,10 +149,13 @@ export default {
         url.protocol = 'https:';
         return Response.redirect(url.toString(), 301);
       }
-      const res = await env.ASSETS.fetch(request);
-      // The asset layer answers any unknown path with the app (200). The app shows
-      // its own "no page here" screen; the 404 status stops search engines from
-      // indexing made-up URLs as copies of the home page.
+      let res = await env.ASSETS.fetch(request);
+      // Public pages are static HTML files (/about is about.html). Any other path
+      // gets the single-page app's shell, spa.html (served at /spa): for the app's
+      // own routes (/analyse/…) that is the page; for anything else the app shows
+      // its "no page here" screen, with a 404 status so search engines don't index
+      // made-up URLs.
+      if (res.status === 404) res = await env.ASSETS.fetch(new Request(new URL('/spa', url), request));
       const html = (res.headers.get('content-type') || '').startsWith('text/html');
       if (res.status === 200 && html && !isAppPage(url.pathname)) {
         return new Response(res.body, { status: 404, headers: res.headers });

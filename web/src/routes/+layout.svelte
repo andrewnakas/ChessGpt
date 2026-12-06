@@ -2,14 +2,18 @@
   import '../app.css';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { api, authListeners, guestId, mode, setGuest, type Account, type Mode } from '$lib/api/client';
+  import { api, appReady, authListeners, guestId, mode, setGuest, type Account, type Mode } from '$lib/api/client';
+  import { PRERENDERED } from '$lib/prerendered';
   import type { Meta } from '$lib/api/types';
   import { coachAvailable, device } from '$lib/llm/device.svelte';
   import { onMount, setContext } from 'svelte';
 
   let { children } = $props();
   let meta = $state<Meta | null>(null);
-  let ready = $state(false);
+  // Pages built to static HTML at build time (see $lib/prerendered) show at once:
+  // their HTML already holds the page, and their API calls wait for appReady().
+  // Other pages wait until we know who the visitor is (signed in, guest, offline).
+  let ready = $state(PRERENDERED.has(page.route.id ?? ''));
 
   const app = $state({
     meta: null as Meta | null,
@@ -43,6 +47,7 @@
     app.guest = m === 'server' && s.accounts && !s.account;
     setGuest(app.guest);
     app.mode = app.guest ? 'browser' : m;
+    appReady();
     device.guest = app.guest ? guestId() : null;
     await loadMeta();
     if (app.guest && meta) {
@@ -64,7 +69,10 @@
   onMount(() => {
     authListeners.add(toLogin);
     // Signed-out visitors are guests (see app.guest), not sent to the login page.
-    app.refresh().finally(() => (ready = true));
+    app.refresh().finally(() => {
+      appReady();
+      ready = true;
+    });
     return () => authListeners.delete(toLogin);
   });
 

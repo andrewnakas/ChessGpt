@@ -255,3 +255,15 @@ cg-container .cg-custom-svgs {
   padding: 0 0 2px 3px;
   line-height: 1;
 }
+
+/* Home page (see rememberHasGames in routes/+page.svelte): a returning player sees
+   "Loading…" rather than the intro while their games load. */
+.returning-only {
+  display: none;
+}
+:root[data-has-games] .returning-only {
+  display: block;
+}
+:root[data-has-games] .landing.pending {
+  display: none;
+}

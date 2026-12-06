@@ -16,10 +16,20 @@ pub async fn serve(uri: Uri) -> Response {
     if let Some(f) = Assets::get(path) {
         return file(path, f);
     }
-    // Client-side routes fall back to the SPA shell.
     let looks_like_file = path.rsplit('/').next().is_some_and(|last| last.contains('.'));
-    if !looks_like_file && let Some(f) = Assets::get("index.html") {
-        return file("index.html", f);
+    if !looks_like_file {
+        // Public pages are built to static HTML: /about is about.html.
+        let page = format!("{}.html", path.trim_end_matches('/'));
+        if let Some(f) = Assets::get(&page) {
+            return file(&page, f);
+        }
+        // Other client-side routes get the single-page app's shell (index.html
+        // in builds from before the public pages were prerendered).
+        for shell in ["spa.html", "index.html"] {
+            if let Some(f) = Assets::get(shell) {
+                return file(shell, f);
+            }
+        }
     }
     if Assets::iter().next().is_none() {
         return (

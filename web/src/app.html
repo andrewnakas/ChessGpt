@@ -18,6 +18,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="chessgpt: get better at chess from your own games. A board shows Morphy's 17.Rd8# from the Opera Game." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Players with games see "Loading…" instead of the home page intro (app.css).
+      try {
+        if (localStorage.getItem('chessgpt.has-games') === '1') document.documentElement.dataset.hasGames = '';
+      } catch {}
+    </script>
     <!-- What chessgpt is, for search engines and AI answer engines (schema.org). -->
     <script type="application/ld+json">
       {
@@ -86,7 +92,7 @@
     <noscript>
       <!-- For browsers with JavaScript off, and crawlers that read the HTML without running the app. -->
       <div style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5">
-        <h1>chessgpt: a free chess coach that reviews your games</h1>
+        <p><strong>chessgpt: a free chess coach that reviews your games</strong></p>
         <p>
           Import your Lichess or Chess.com games and get every move reviewed by Stockfish and explained at your level.
           Then train on puzzles made from your own mistakes, run drills, or play a bot of your rating.

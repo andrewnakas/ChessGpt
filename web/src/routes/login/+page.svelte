@@ -1,22 +1,25 @@
 <script lang="ts">
   import { track } from '$lib/track';
   import { goto } from '$app/navigation';
+  import { building } from '$app/environment';
   import { page } from '$app/state';
   import { getContext, onMount } from 'svelte';
   import { api } from '$lib/api/client';
 
   const app = getContext<{ refresh: () => Promise<void> }>('app');
 
+  // The static HTML is built without a query string; the browser reads the real one.
+  const query = building ? new URLSearchParams() : page.url.searchParams;
   const ret = $derived.by(() => {
-    const r = page.url.searchParams.get('return') ?? '/';
+    const r = query.get('return') ?? '/';
     return r.startsWith('/') && !r.startsWith('//') ? r : '/';
   });
-  let mode = $state<'login' | 'register'>(page.url.searchParams.has('create') ? 'register' : 'login');
+  let mode = $state<'login' | 'register'>(query.has('create') ? 'register' : 'login');
   let email = $state('');
   let password = $state('');
   let name = $state('');
   let busy = $state(false);
-  let error = $state<string | null>(page.url.searchParams.get('error'));
+  let error = $state<string | null>(query.get('error'));
   // Shown only once the server has Chess.com OAuth credentials.
   let chesscom = $state(false);
 

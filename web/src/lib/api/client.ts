@@ -210,6 +210,14 @@ export function setGuest(on: boolean) {
 }
 export const isGuest = () => guest;
 
+// The layout learns who the visitor is (signed in, guest, offline) before calls
+// can be routed. Pages built to static HTML mount before that, so their calls
+// wait here; the layout calls appReady() once it knows.
+let markReady: () => void = () => {};
+const readyPromise = new Promise<void>((r) => (markReady = r));
+export const appReady = () => markReady();
+export const whenReady = () => readyPromise;
+
 /** A random id for this browser's guest coach channel (not an account). */
 export function guestId(): string {
   const key = 'chessgpt.guest-id';
@@ -256,6 +264,8 @@ function routed<S extends Record<string, Fn>>(server: S, local: Partial<{ [K in 
   const out: Record<string, Fn> = {};
   for (const k of Object.keys(server)) {
     out[k] = (async (...args: never[]) => {
+      // The layout's own session lookup is what makes the app ready.
+      if (k !== 'session') await readyPromise;
       const m = await mode();
       if (m === 'server' && (!guest || SERVER_ALWAYS.has(k))) return server[k](...args);
       const f = local[k as keyof S];
@@ -347,6 +357,7 @@ async function guestWeakTags(): Promise<string[]> {
 
 export const streams = {
   engine: async (fen: string, multipv: number, onEvent: (e: EngineEvent) => void, signal: AbortSignal, depth = 30) => {
+    await readyPromise;
     if ((await effectiveMode()) === 'server') return serverStreams.engine(fen, multipv, onEvent, signal, depth);
     const a = await browserEngine().analyse(fen, {
       multipv,
@@ -358,10 +369,12 @@ export const streams = {
     onEvent({ type: 'done', analysis: a });
   },
   job: async (analysisId: string, onEvent: (e: JobEvent) => void, signal: AbortSignal) => {
+    await readyPromise;
     if ((await effectiveMode()) === 'server') return serverStreams.job(analysisId, onEvent, signal);
     return offline.jobEvents(analysisId, onEvent, signal);
   },
   chat: async (threadId: string, body: SendMessageRequest, onEvent: (e: ChatEvent) => void, signal: AbortSignal) => {
+    await readyPromise;
     if ((await effectiveMode()) === 'server') return serverStreams.chat(threadId, body, onEvent, signal);
     throw needsServer('The coach');
   }

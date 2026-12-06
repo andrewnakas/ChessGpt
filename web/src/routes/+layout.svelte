@@ -147,7 +147,7 @@
 <footer class="muted">
   <a href="https://github.com/andrewnakas/ChessGpt">chessgpt</a> is open source (AGPL-3.0). Analysis by
   <a href="https://stockfishchess.org">Stockfish</a> (GPL-3.0). <a href="/about">About, source and licenses</a>.
-  <a href="/privacy">Privacy</a>. <a href="/terms">Terms</a>.
+  <a href="/guides">Guides</a>. <a href="/faq">FAQ</a>. <a href="/privacy">Privacy</a>. <a href="/terms">Terms</a>.
 </footer>
 
 <style>

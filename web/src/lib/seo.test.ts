@@ -22,3 +22,21 @@ describe('IndexNow', () => {
     expect(path).toBe(`/static/${body.trim()}.txt`);
   });
 });
+
+describe('page JSON-LD', () => {
+  it('parses back and cannot close its script tag early', async () => {
+    const { jsonLd } = await import('./seo');
+    const tag = jsonLd({ name: 'a </script><b>' });
+    const body = tag.replace(/^<script type="application\/ld\+json">/, '').replace(/<\/script>$/, '');
+    expect(body).not.toContain('</');
+    expect(JSON.parse(body).name).toBe('a </script><b>');
+  });
+
+  const guides = import.meta.glob<string>('/src/routes/guides/*/+page.svelte', { query: '?raw', import: 'default', eager: true });
+  it('finds the guides', () => expect(Object.keys(guides).length).toBeGreaterThanOrEqual(3));
+  it.each(Object.entries(guides))('%s has Article markup for its own URL and an h1', (file, src) => {
+    const path = file.replace(/^\/src\/routes/, '').replace(/\/\+page\.svelte$/, '');
+    expect(src).toContain(`articleLd('${path}'`);
+    expect(src).toMatch(/<Guide \{title\}>/);
+  });
+});

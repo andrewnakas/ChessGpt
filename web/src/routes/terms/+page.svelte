@@ -2,7 +2,7 @@
   import LegalPage from '$lib/components/LegalPage.svelte';
 </script>
 
-<LegalPage title="Terms of service" updated="October 23, 2026">
+<LegalPage title="Terms of service" updated="December 5, 2026">
   <p>
     These terms apply to chessgpt.com and its API and connectors (the "service"). By using the service you agree to
     them and to our <a href="/privacy">privacy policy</a>. If you do not agree, please do not use the service.
@@ -20,7 +20,7 @@
   <ul>
     <li>You must be 13 or older (or the minimum age in your country) to create an account.</li>
     <li>Keep your sign-in details safe; you are responsible for activity on your account.</li>
-    <li>If you sign in with Chess.com or Lichess, your use of those accounts is also subject to their terms.</li>
+    <li>If you sign in with Lichess, or review games from Lichess or Chess.com, your use of those accounts is also subject to their terms.</li>
     <li>You can delete your account at any time in Settings.</li>
   </ul>
 
